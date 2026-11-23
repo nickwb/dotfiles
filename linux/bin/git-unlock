@@ -54,6 +54,10 @@ GIT_DIR=$(git rev-parse --path-format=absolute --git-common-dir);
 TOPLEVEL=$(git rev-parse --show-toplevel 2>/dev/null || true);
 
 for PID in $(pgrep -x git || true); do
+    # `git unlock` runs this script as a child of a git process in the repository.
+    # A git process further up the tree, such as `git commit` running a hook, can still own the lock.
+    [[ $PID -eq $PPID ]] && continue;
+
     CWD=$(readlink "/proc/$PID/cwd" 2>/dev/null) || continue;
 
     if [[ "$CWD/" == "$GIT_DIR/"* || ( -n "$TOPLEVEL" && "$CWD/" == "$TOPLEVEL/"* ) ]]; then
