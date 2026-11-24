@@ -50,6 +50,21 @@ test('a narrow row cuts the summary, then drops the sparkline', () => {
   }
 })
 
+test('an agent on the session effort shows its last request effort', () => {
+  const inherited: AgentInfo = {
+    ...agent,
+    effort: undefined,
+    lastRequest: {
+      at: 0,
+      model: 'claude-sonnet-5-5',
+      effort: 'medium',
+      usage: { input_tokens: 0, output_tokens: 0 },
+    } as AgentInfo['lastRequest'],
+  }
+  expect(strip(body(inherited, 120))).toContain('Sonnet·medium ')
+  expect(strip(body({ ...agent, effort: undefined }, 120))).toContain('Sonnet · ')
+})
+
 test('the hook sets the body and hides a completed agent', async ($, on) => {
   const seen: { body?: string; isHidden: boolean }[] = []
   on('ui.render', { component: 'AgentRow' }, (_, e, next) => {

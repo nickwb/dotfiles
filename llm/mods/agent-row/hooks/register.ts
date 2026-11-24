@@ -62,7 +62,10 @@ export const sparkline = (samples: number[]) => {
 
 export const body = (a: AgentInfo, columns: number) => {
   const mi = modelInfo(a.model)
-  const eff = a.effort == null ? '' : `·${a.effort}`
+  // `effort` is absent when the agent inherits the session's level, so fall back
+  // to what its last request carried.
+  const effort = a.effort ?? a.lastRequest?.effort
+  const eff = effort == null ? '' : `·${effort}`
   const big = (a.contextWindowSize ?? 0) >= 1_000_000 ? ' 1M' : ''
   const modelPlain = mi.n + eff + big
   const modelPretty = col(mi.c, mi.n) + (eff && dim(eff)) + (big && dim(big))
